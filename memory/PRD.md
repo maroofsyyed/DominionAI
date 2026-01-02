@@ -1,21 +1,23 @@
 # Dominion - Mobility-First Fitness App
 
 ## Product Overview
-Dominion is a premium fitness and mobility web application that treats mobility as a prerequisite, not an afterthought. Every workout must be preceded by a mandatory "Dominion Prime" mobility flow tailored to the muscle groups being trained.
+Dominion is a premium fitness and mobility web application that treats mobility as a prerequisite, not an afterthought. Currently in waitlist/pre-launch phase.
 
 ## Core Features
 
 ### 1. Landing Page
 - Dark mode, minimalist design with Electric Cobalt (#0066FF) accent
-- Hero section with "Start Your Transformation" CTA
-- Features section highlighting Mobility-First Engine, Archer AI, Mobility Streaks
+- Hero section with "Join the Waitlist" CTA
+- Phone mockup showing Dominion Prime mobility flow
+- Features section highlighting Mobility-First Engine, Archer AI, Progress Tracking
 - Glassmorphism effects and smooth animations
 
-### 2. User Authentication
-- Google OAuth integration for seamless sign-in
-- **Guest Login** for instant access without account creation
-- JWT token-based session management
-- User profile with mobility streak and workout stats
+### 2. Waitlist System (MongoDB Connected)
+- **Join Waitlist** with email and optional name
+- Position tracking (shows your # on the waitlist)
+- Duplicate email detection
+- Count displayed in header and hero
+- API: `POST /api/waitlist`, `GET /api/waitlist/count`, `GET /api/waitlist/check/{email}`
 
 ### 3. Mobility-First Engine
 - **Logic Gate**: Users cannot start workouts until completing the Dominion Prime mobility session
