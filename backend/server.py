@@ -167,6 +167,72 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
+# ============== WAITLIST ENDPOINTS ==============
+
+@app.post("/api/waitlist")
+async def join_waitlist(entry: WaitlistEntry):
+    """Join the waitlist with email"""
+    try:
+        # Check if email already exists
+        existing = await db.waitlist.find_one({"email": entry.email.lower()})
+        if existing:
+            position = await db.waitlist.count_documents({"joined_at": {"$lte": existing["joined_at"]}})
+            return {
+                "message": "You're already on the waitlist!",
+                "id": existing["id"],
+                "email": existing["email"],
+                "name": existing.get("name"),
+                "joined_at": existing["joined_at"],
+                "position": position,
+                "already_registered": True
+            }
+        
+        # Get current waitlist count for position
+        count = await db.waitlist.count_documents({})
+        position = count + 1
+        
+        # Create new waitlist entry
+        waitlist_id = str(uuid.uuid4())
+        new_entry = {
+            "id": waitlist_id,
+            "email": entry.email.lower(),
+            "name": entry.name,
+            "joined_at": datetime.utcnow().isoformat(),
+            "position": position
+        }
+        await db.waitlist.insert_one(new_entry)
+        
+        return {
+            "message": "Welcome to the Dominion waitlist!",
+            "id": waitlist_id,
+            "email": entry.email.lower(),
+            "name": entry.name,
+            "joined_at": new_entry["joined_at"],
+            "position": position,
+            "already_registered": False
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/waitlist/count")
+async def get_waitlist_count():
+    """Get total waitlist count"""
+    count = await db.waitlist.count_documents({})
+    return {"count": count}
+
+@app.get("/api/waitlist/check/{email}")
+async def check_waitlist(email: str):
+    """Check if email is on waitlist"""
+    existing = await db.waitlist.find_one({"email": email.lower()})
+    if existing:
+        position = await db.waitlist.count_documents({"joined_at": {"$lte": existing["joined_at"]}})
+        return {
+            "on_waitlist": True,
+            "position": position,
+            "joined_at": existing["joined_at"]
+        }
+    return {"on_waitlist": False}
+
 # ============== AUTH ENDPOINTS ==============
 
 @app.post("/api/auth/google")
