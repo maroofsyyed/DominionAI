@@ -218,6 +218,45 @@ async def google_auth(request: GoogleAuthRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.post("/api/auth/guest")
+async def guest_login():
+    """Login as a guest user"""
+    try:
+        # Generate a unique guest ID
+        guest_id = str(uuid.uuid4())
+        guest_name = f"Athlete_{guest_id[:6].upper()}"
+        guest_email = f"guest_{guest_id[:8]}@dominion.app"
+        
+        # Create guest user
+        new_user = {
+            "id": guest_id,
+            "email": guest_email,
+            "name": guest_name,
+            "picture": None,
+            "auth_provider": "guest",
+            "mobility_streak": 0,
+            "total_workouts": 0,
+            "created_at": datetime.utcnow().isoformat(),
+            "last_login": datetime.utcnow().isoformat()
+        }
+        await db.users.insert_one(new_user)
+        
+        token = create_token(guest_id, guest_email)
+        
+        return {
+            "token": token,
+            "user": {
+                "id": guest_id,
+                "email": guest_email,
+                "name": guest_name,
+                "picture": None,
+                "mobility_streak": 0,
+                "total_workouts": 0
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/api/auth/me")
 async def get_me(user = Depends(get_current_user)):
     """Get current user profile"""
