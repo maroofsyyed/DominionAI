@@ -79,9 +79,9 @@ Dominion is a premium fitness and mobility web application that treats mobility 
 ## API Endpoints
 
 ### Auth
-- `POST /api/auth/google` - Google OAuth login
-- `POST /api/auth/guest` - Guest login (creates temporary account)
-- `GET /api/auth/me` - Get current user
+- `POST /api/waitlist` - Join waitlist with email
+- `GET /api/waitlist/count` - Get total waitlist count  
+- `GET /api/waitlist/check/{email}` - Check if email is on waitlist
 
 ### Exercises
 - `GET /api/exercises` - List all exercises (filterable)
