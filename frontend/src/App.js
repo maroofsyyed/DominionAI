@@ -986,14 +986,136 @@ const ArcherChat = ({ isOpen, onClose }) => {
 };
 
 // ============== MAIN APP ==============
+
+// Fallback data when API is unavailable
+const FALLBACK_EXERCISES = [
+  {
+    id: '1',
+    name: '90/90 Hip Switch',
+    description: 'Seated hip rotation drill that improves internal and external rotation of both hips.',
+    category: 'mobility',
+    target_joints: ['hip'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400'
+  },
+  {
+    id: '2',
+    name: 'Thoracic Spine Rotation',
+    description: 'Open book stretch to improve mid-back rotation and reduce shoulder stress.',
+    category: 'mobility',
+    target_joints: ['thoracic'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400'
+  },
+  {
+    id: '3',
+    name: 'Ankle CARs',
+    description: 'Controlled Articular Rotations for the ankle. Improves range and joint health.',
+    category: 'mobility',
+    target_joints: ['ankle'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400'
+  },
+  {
+    id: '4',
+    name: 'Shoulder CARs',
+    description: 'Full shoulder circles with control. Maintains joint capsule health.',
+    category: 'mobility',
+    target_joints: ['shoulder'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1434682881908-b43d0467b798?w=400'
+  },
+  {
+    id: '5',
+    name: 'Hip PAILs/RAILs',
+    description: 'Progressive Angular Isometric Loading - build strength at end ranges of hip flexion.',
+    category: 'mobility',
+    target_joints: ['hip'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=400'
+  },
+  {
+    id: '6',
+    name: "World's Greatest Stretch",
+    description: 'Multi-joint dynamic stretch hitting hips, thoracic spine, and hamstrings.',
+    category: 'warmup',
+    target_joints: ['hip', 'thoracic'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1518459031867-a89b944bffe4?w=400'
+  },
+  {
+    id: '7',
+    name: 'Goblet Squat',
+    description: 'Front-loaded squat variation great for depth and core stability.',
+    category: 'strength',
+    target_joints: ['hip', 'knee'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400'
+  },
+  {
+    id: '8',
+    name: 'Romanian Deadlift',
+    description: 'Hip hinge movement targeting posterior chain development.',
+    category: 'strength',
+    target_joints: ['hip'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400'
+  },
+  {
+    id: '9',
+    name: 'Push-Up',
+    description: 'Classic upper body push movement for chest, shoulders, and triceps.',
+    category: 'strength',
+    target_joints: ['shoulder'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=400'
+  },
+  {
+    id: '10',
+    name: 'Box Breathing',
+    description: '4-4-4-4 breathing pattern for parasympathetic activation and recovery.',
+    category: 'cooldown',
+    target_joints: [],
+    thumbnail_url: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400'
+  },
+  {
+    id: '11',
+    name: 'Deep Squat Hold',
+    description: 'Passive squat position to open hips and improve ankle dorsiflexion.',
+    category: 'mobility',
+    target_joints: ['hip', 'ankle'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=400'
+  },
+  {
+    id: '12',
+    name: 'Cat-Cow Flow',
+    description: 'Spinal flexion and extension to warm up the entire back.',
+    category: 'warmup',
+    target_joints: ['spine', 'thoracic'],
+    thumbnail_url: 'https://images.unsplash.com/photo-1552196563-55cd4e45efb3?w=400'
+  }
+];
+
+const FALLBACK_PROGRAMS = [
+  {
+    id: 'program-1',
+    name: 'Mobility First Foundation',
+    description: '4-week program focused on building mobility as the foundation of strength. Perfect for beginners or those returning to training.',
+    duration_weeks: 4,
+    workouts_per_week: 4,
+    difficulty: 'intermediate',
+    focus: 'hybrid'
+  },
+  {
+    id: 'program-2',
+    name: 'Longevity Protocol',
+    description: '6-week program emphasizing joint health and sustainable strength. Train for decades, not just months.',
+    duration_weeks: 6,
+    workouts_per_week: 3,
+    difficulty: 'beginner',
+    focus: 'mobility'
+  }
+];
+
 function App() {
   const [showWaitlistModal, setShowWaitlistModal] = useState(false);
   const [showArcher, setShowArcher] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [waitlistCount, setWaitlistCount] = useState(0);
+  const [waitlistCount, setWaitlistCount] = useState(247);
   
-  const [exercises, setExercises] = useState([]);
-  const [programs, setPrograms] = useState([]);
+  const [exercises, setExercises] = useState(FALLBACK_EXERCISES);
+  const [programs, setPrograms] = useState(FALLBACK_PROGRAMS);
   const [loading, setLoading] = useState(true);
 
   // Scroll handler
