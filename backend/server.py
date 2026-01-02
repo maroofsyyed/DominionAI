@@ -169,9 +169,28 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
 
 # ============== WAITLIST ENDPOINTS ==============
 
+# Google Form configuration
+GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_A2EldfESh478qSN8xM5SnIVarUwHoFvIPawFAt2ZMB3X1g/formResponse"
+GOOGLE_FORM_EMAIL_FIELD = "entry.1726793490"
+GOOGLE_FORM_NAME_FIELD = "entry.42637062"
+
+async def submit_to_google_form(email: str, name: str = None):
+    """Submit waitlist entry to Google Form"""
+    try:
+        form_data = {
+            GOOGLE_FORM_EMAIL_FIELD: email,
+            GOOGLE_FORM_NAME_FIELD: name or ""
+        }
+        async with httpx.AsyncClient() as client:
+            await client.post(GOOGLE_FORM_URL, data=form_data, timeout=10.0)
+        return True
+    except Exception as e:
+        print(f"Google Form submission error: {e}")
+        return False
+
 @app.post("/api/waitlist")
 async def join_waitlist(entry: WaitlistEntry):
-    """Join the waitlist with email"""
+    """Join the waitlist with email - saves to MongoDB and Google Form"""
     try:
         # Check if email already exists
         existing = await db.waitlist.find_one({"email": entry.email.lower()})
@@ -191,7 +210,7 @@ async def join_waitlist(entry: WaitlistEntry):
         count = await db.waitlist.count_documents({})
         position = count + 1
         
-        # Create new waitlist entry
+        # Create new waitlist entry in MongoDB
         waitlist_id = str(uuid.uuid4())
         new_entry = {
             "id": waitlist_id,
@@ -201,6 +220,9 @@ async def join_waitlist(entry: WaitlistEntry):
             "position": position
         }
         await db.waitlist.insert_one(new_entry)
+        
+        # Also submit to Google Form (non-blocking)
+        await submit_to_google_form(entry.email.lower(), entry.name)
         
         return {
             "message": "Welcome to the Dominion waitlist!",
