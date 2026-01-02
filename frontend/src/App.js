@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useGoogleLogin } from '@react-oauth/google';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home, Dumbbell, Library, User, Play, Check, ChevronRight, Send, X, 
   Zap, Target, Shield, ArrowRight, Calendar, Trophy, Star, MessageCircle, 
-  LogOut, Activity, Heart, Flame, Menu, Download, Instagram, Apple,
-  Timer, RotateCcw, TrendingUp, Users, Award, Watch, Calculator, Sparkles
+  Activity, Heart, Flame, Menu, Download, Instagram, Apple,
+  Timer, RotateCcw, TrendingUp, Users, Award, Watch, Calculator, Sparkles,
+  Mail, CheckCircle, Loader2
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -17,16 +17,8 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' }
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('dominion_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 // ============== HEADER COMPONENT ==============
-const Header = ({ user, onLogin, onLogout, isScrolled }) => {
+const Header = ({ onJoinWaitlist, waitlistCount, isScrolled }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -51,36 +43,19 @@ const Header = ({ user, onLogin, onLogout, isScrolled }) => {
             <a href="#archer" className="text-gray-400 hover:text-white transition-colors">Archer AI</a>
           </nav>
 
-          {/* Auth Buttons */}
+          {/* Waitlist Button */}
           <div className="hidden md:flex items-center gap-4">
-            {user ? (
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-500/20 text-orange-400">
-                  <Flame className="w-4 h-4" />
-                  <span className="text-sm font-medium">{user.mobility_streak || 0}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {user.picture ? (
-                    <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-dominion-cobalt flex items-center justify-center text-sm font-bold">
-                      {user.name?.charAt(0) || 'U'}
-                    </div>
-                  )}
-                  <span className="text-sm">{user.name?.split(' ')[0]}</span>
-                </div>
-                <button onClick={onLogout} className="text-gray-400 hover:text-white p-2">
-                  <LogOut className="w-5 h-5" />
-                </button>
-              </div>
-            ) : (
-              <button 
-                onClick={onLogin}
-                className="btn-primary py-2.5 px-5 text-sm"
-              >
-                Get Started Free
-              </button>
+            {waitlistCount > 0 && (
+              <span className="text-sm text-gray-400">
+                <span className="text-dominion-cobalt font-semibold">{waitlistCount.toLocaleString()}</span> on waitlist
+              </span>
             )}
+            <button 
+              onClick={onJoinWaitlist}
+              className="btn-primary py-2.5 px-5 text-sm"
+            >
+              Join Waitlist
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -107,11 +82,9 @@ const Header = ({ user, onLogin, onLogout, isScrolled }) => {
               <a href="#programs" className="block text-gray-400 hover:text-white py-2">Programs</a>
               <a href="#library" className="block text-gray-400 hover:text-white py-2">Library</a>
               <a href="#archer" className="block text-gray-400 hover:text-white py-2">Archer AI</a>
-              {!user && (
-                <button onClick={onLogin} className="btn-primary w-full py-3 mt-4">
-                  Get Started Free
-                </button>
-              )}
+              <button onClick={onJoinWaitlist} className="btn-primary w-full py-3 mt-4">
+                Join Waitlist
+              </button>
             </div>
           </motion.div>
         )}
@@ -121,7 +94,7 @@ const Header = ({ user, onLogin, onLogout, isScrolled }) => {
 };
 
 // ============== HERO SECTION ==============
-const HeroSection = ({ onGetStarted }) => (
+const HeroSection = ({ onJoinWaitlist, waitlistCount }) => (
   <section className="min-h-screen relative overflow-hidden flex items-center pt-20">
     {/* Background */}
     <div className="absolute inset-0">
@@ -157,20 +130,23 @@ const HeroSection = ({ onGetStarted }) => (
             fitness with mobility as your foundation. No shortcuts. No compromises.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <button
-              onClick={onGetStarted}
+              onClick={onJoinWaitlist}
               data-testid="hero-cta"
               className="btn-primary text-lg px-8 py-4 flex items-center justify-center gap-2"
             >
-              <Download className="w-5 h-5" />
-              Start Free Today
+              <Mail className="w-5 h-5" />
+              Join the Waitlist
             </button>
-            <p className="text-gray-500 text-sm flex items-center gap-2">
-              <Apple className="w-4 h-4" />
-              Available on Web & Mobile
-            </p>
           </div>
+          
+          {waitlistCount > 0 && (
+            <p className="text-gray-500 text-sm flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              Join <span className="text-dominion-cobalt font-semibold">{waitlistCount.toLocaleString()}</span> others waiting for early access
+            </p>
+          )}
         </motion.div>
 
         {/* Right - Phone Mockup */}
@@ -564,7 +540,7 @@ const ArcherSection = ({ onOpenChat }) => (
             className="btn-primary flex items-center gap-2"
           >
             <MessageCircle className="w-5 h-5" />
-            Chat with Archer
+            Try Archer AI
           </button>
         </motion.div>
 
@@ -670,7 +646,7 @@ const TestimonialsSection = () => {
 };
 
 // ============== CTA SECTION ==============
-const CTASection = ({ onGetStarted }) => (
+const CTASection = ({ onJoinWaitlist, waitlistCount }) => (
   <section className="py-24">
     <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
       <motion.div
@@ -682,15 +658,20 @@ const CTASection = ({ onGetStarted }) => (
           Ready to move better?
         </h2>
         <p className="text-lg text-gray-400 mb-8 max-w-2xl mx-auto">
-          Join thousands who have made mobility their foundation. 
-          Start your transformation today - it is free.
+          Join the waitlist and be the first to know when Dominion launches.
+          Early access members get lifetime premium features.
         </p>
         <button
-          onClick={onGetStarted}
+          onClick={onJoinWaitlist}
           className="btn-primary text-lg px-10 py-4 glow-cobalt"
         >
-          Start Free Today
+          Join the Waitlist
         </button>
+        {waitlistCount > 0 && (
+          <p className="text-gray-500 text-sm mt-4">
+            <span className="text-dominion-cobalt font-semibold">{waitlistCount.toLocaleString()}</span> people already joined
+          </p>
+        )}
       </motion.div>
     </div>
   </section>
@@ -722,44 +703,53 @@ const Footer = () => (
   </footer>
 );
 
-// ============== AUTH MODAL ==============
-const AuthModal = ({ isOpen, onClose, onSuccess }) => {
+// ============== WAITLIST MODAL ==============
+const WaitlistModal = ({ isOpen, onClose, onSuccess }) => {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState(null);
 
-  const handleGuestLogin = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      setError('Please enter your email');
+      return;
+    }
+    
+    // Basic email validation
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email');
+      return;
+    }
+
     setLoading(true);
     setError('');
+    
     try {
-      const response = await api.post('/api/auth/guest');
-      localStorage.setItem('dominion_token', response.data.token);
-      localStorage.setItem('dominion_user', JSON.stringify(response.data.user));
-      onSuccess(response.data.user);
-      onClose();
+      const response = await api.post('/api/waitlist', {
+        email: email.trim(),
+        name: name.trim() || null
+      });
+      
+      setSuccess(response.data);
+      onSuccess(response.data);
     } catch (err) {
-      console.error('Guest login error:', err);
-      setError('Connection error. Please try again.');
+      console.error('Waitlist error:', err);
+      setError('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const response = await api.post('/api/auth/google', {
-          access_token: tokenResponse.access_token
-        });
-        localStorage.setItem('dominion_token', response.data.token);
-        localStorage.setItem('dominion_user', JSON.stringify(response.data.user));
-        onSuccess(response.data.user);
-        onClose();
-      } catch (err) {
-        setError('Google login failed. Try guest login.');
-      }
-    },
-    onError: () => setError('Google login failed. Try guest login.')
-  });
+  const handleClose = () => {
+    setEmail('');
+    setName('');
+    setError('');
+    setSuccess(null);
+    onClose();
+  };
 
   if (!isOpen) return null;
 
@@ -770,7 +760,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-        onClick={onClose}
+        onClick={handleClose}
       >
         <motion.div
           initial={{ scale: 0.95, opacity: 0 }}
@@ -779,66 +769,100 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
           onClick={(e) => e.stopPropagation()}
           className="card p-8 max-w-md w-full"
         >
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">Get Started</h2>
-            <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <p className="text-gray-400 mb-6">
-            Start your mobility journey today. Track streaks, access all exercises, and chat with Archer.
-          </p>
-
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-6 text-sm">
-              {error}
+          {success ? (
+            // Success State
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                <CheckCircle className="w-8 h-8 text-emerald-400" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">
+                {success.already_registered ? "You're already on the list!" : "You're on the list!"}
+              </h2>
+              <p className="text-gray-400 mb-6">
+                {success.already_registered 
+                  ? `We already have your email. You're #${success.position} on the waitlist.`
+                  : `Thanks for joining! You're #${success.position} on the waitlist.`
+                }
+              </p>
+              <div className="bg-dominion-card rounded-xl p-4 mb-6">
+                <p className="text-sm text-gray-400 mb-1">Your position</p>
+                <p className="text-4xl font-bold text-dominion-cobalt">#{success.position}</p>
+              </div>
+              <button
+                onClick={handleClose}
+                className="btn-primary w-full"
+              >
+                Got it!
+              </button>
             </div>
+          ) : (
+            // Form State
+            <>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold">Join the Waitlist</h2>
+                <button onClick={handleClose} className="p-2 hover:bg-white/10 rounded-lg">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <p className="text-gray-400 mb-6">
+                Be the first to experience Dominion. Early members get lifetime premium access.
+              </p>
+
+              {error && (
+                <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-6 text-sm">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm text-gray-400 mb-2">Email *</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full"
+                    data-testid="waitlist-email"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm text-gray-400 mb-2">Name (optional)</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full"
+                    data-testid="waitlist-name"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  data-testid="waitlist-submit"
+                  className="w-full btn-primary py-4 flex items-center justify-center gap-2"
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <>
+                      <Mail className="w-5 h-5" />
+                      Join Waitlist
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <p className="text-center text-gray-500 text-xs mt-6">
+                We respect your privacy. No spam, ever.
+              </p>
+            </>
           )}
-
-          {/* Guest Login - Primary */}
-          <button
-            onClick={handleGuestLogin}
-            disabled={loading}
-            data-testid="guest-login-btn"
-            className="w-full btn-primary py-4 mb-4 flex items-center justify-center gap-3"
-          >
-            {loading ? (
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                <Zap className="w-5 h-5" />
-                Start Instantly
-              </>
-            )}
-          </button>
-
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10"></div>
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="px-4 bg-dominion-card text-gray-500">or continue with</span>
-            </div>
-          </div>
-
-          {/* Google Login */}
-          <button
-            onClick={() => googleLogin()}
-            className="w-full flex items-center justify-center gap-3 bg-white text-gray-900 font-semibold py-3.5 px-6 rounded-xl hover:bg-gray-100 transition-all"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            Google
-          </button>
-
-          <p className="text-center text-gray-500 text-xs mt-6">
-            No credit card required. Free forever.
-          </p>
         </motion.div>
       </motion.div>
     </AnimatePresence>
@@ -846,7 +870,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
 };
 
 // ============== ARCHER CHAT ==============
-const ArcherChat = ({ isOpen, onClose, user }) => {
+const ArcherChat = ({ isOpen, onClose }) => {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -963,10 +987,10 @@ const ArcherChat = ({ isOpen, onClose, user }) => {
 
 // ============== MAIN APP ==============
 function App() {
-  const [user, setUser] = useState(null);
-  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showWaitlistModal, setShowWaitlistModal] = useState(false);
   const [showArcher, setShowArcher] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [waitlistCount, setWaitlistCount] = useState(0);
   
   const [exercises, setExercises] = useState([]);
   const [programs, setPrograms] = useState([]);
@@ -979,24 +1003,22 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Load user
-  useEffect(() => {
-    const savedUser = localStorage.getItem('dominion_user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-  }, []);
-
   // Load data
   const loadData = useCallback(async () => {
     try {
+      // Seed database
       await api.post('/api/seed').catch(() => {});
-      const [exercisesRes, programsRes] = await Promise.all([
-        api.get('/api/exercises'),
-        api.get('/api/programs')
+      
+      // Load all data in parallel
+      const [exercisesRes, programsRes, countRes] = await Promise.all([
+        api.get('/api/exercises').catch(() => ({ data: [] })),
+        api.get('/api/programs').catch(() => ({ data: [] })),
+        api.get('/api/waitlist/count').catch(() => ({ data: { count: 0 } }))
       ]);
-      setExercises(exercisesRes.data);
-      setPrograms(programsRes.data);
+      
+      setExercises(exercisesRes.data || []);
+      setPrograms(programsRes.data || []);
+      setWaitlistCount(countRes.data?.count || 0);
     } catch (err) {
       console.error('Error loading data:', err);
     } finally {
@@ -1008,18 +1030,8 @@ function App() {
     loadData();
   }, [loadData]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('dominion_token');
-    localStorage.removeItem('dominion_user');
-    setUser(null);
-  };
-
-  const handleOpenArcher = () => {
-    if (!user) {
-      setShowAuthModal(true);
-    } else {
-      setShowArcher(true);
-    }
+  const handleWaitlistSuccess = (data) => {
+    setWaitlistCount(data.position);
   };
 
   if (loading) {
@@ -1036,29 +1048,34 @@ function App() {
   return (
     <div className="min-h-screen bg-dominion-darker">
       <Header 
-        user={user} 
-        onLogin={() => setShowAuthModal(true)} 
-        onLogout={handleLogout}
+        onJoinWaitlist={() => setShowWaitlistModal(true)} 
+        waitlistCount={waitlistCount}
         isScrolled={isScrolled}
       />
       
       <main>
-        <HeroSection onGetStarted={() => setShowAuthModal(true)} />
+        <HeroSection 
+          onJoinWaitlist={() => setShowWaitlistModal(true)} 
+          waitlistCount={waitlistCount}
+        />
         <FeaturesSection />
         <MoreFeaturesSection />
         <ProgramsSection programs={programs} />
         <LibrarySection exercises={exercises} />
-        <ArcherSection onOpenChat={handleOpenArcher} />
+        <ArcherSection onOpenChat={() => setShowArcher(true)} />
         <TestimonialsSection />
-        <CTASection onGetStarted={() => setShowAuthModal(true)} />
+        <CTASection 
+          onJoinWaitlist={() => setShowWaitlistModal(true)} 
+          waitlistCount={waitlistCount}
+        />
       </main>
 
       <Footer />
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={(userData) => setUser(userData)}
+      <WaitlistModal
+        isOpen={showWaitlistModal}
+        onClose={() => setShowWaitlistModal(false)}
+        onSuccess={handleWaitlistSuccess}
       />
 
       <AnimatePresence>
@@ -1066,7 +1083,6 @@ function App() {
           <ArcherChat 
             isOpen={showArcher} 
             onClose={() => setShowArcher(false)} 
-            user={user}
           />
         )}
       </AnimatePresence>
