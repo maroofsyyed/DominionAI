@@ -243,7 +243,7 @@ async def get_exercises(category: Optional[str] = None, joint: Optional[str] = N
         query["target_joints"] = joint
     
     exercises = await db.exercises.find(query).to_list(100)
-    return [{**e, "_id": str(e["_id"])} if "_id" in e else e for e in exercises]
+    return [serialize_doc(e) for e in exercises]
 
 @app.get("/api/exercises/{exercise_id}")
 async def get_exercise(exercise_id: str):
@@ -251,7 +251,7 @@ async def get_exercise(exercise_id: str):
     exercise = await db.exercises.find_one({"id": exercise_id})
     if not exercise:
         raise HTTPException(status_code=404, detail="Exercise not found")
-    return {**exercise, "_id": str(exercise["_id"])} if "_id" in exercise else exercise
+    return serialize_doc(exercise)
 
 # ============== MOBILITY FLOWS ==============
 
@@ -259,7 +259,7 @@ async def get_exercise(exercise_id: str):
 async def get_mobility_flows():
     """Get all mobility flows"""
     flows = await db.mobility_flows.find().to_list(50)
-    return [{**f, "_id": str(f["_id"])} if "_id" in f else f for f in flows]
+    return [serialize_doc(f) for f in flows]
 
 @app.get("/api/mobility-flows/{flow_id}")
 async def get_mobility_flow(flow_id: str):
@@ -267,7 +267,7 @@ async def get_mobility_flow(flow_id: str):
     flow = await db.mobility_flows.find_one({"id": flow_id})
     if not flow:
         raise HTTPException(status_code=404, detail="Mobility flow not found")
-    return {**flow, "_id": str(flow["_id"])} if "_id" in flow else flow
+    return serialize_doc(flow)
 
 @app.get("/api/mobility-flows/for-workout/{workout_type}")
 async def get_mobility_flow_for_workout(workout_type: str):
