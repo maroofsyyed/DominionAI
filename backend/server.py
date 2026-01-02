@@ -59,6 +59,17 @@ EMERGENT_LLM_KEY = os.environ.get("EMERGENT_LLM_KEY", "")
 
 # ============== MODELS ==============
 
+class WaitlistEntry(BaseModel):
+    email: str
+    name: Optional[str] = None
+    
+class WaitlistResponse(BaseModel):
+    id: str
+    email: str
+    name: Optional[str] = None
+    joined_at: str
+    position: int
+
 class GoogleAuthRequest(BaseModel):
     access_token: str
 
