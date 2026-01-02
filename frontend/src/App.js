@@ -326,7 +326,7 @@ const DashboardHome = ({ user, workouts, mobilityFlows, onStartWorkout, onOpenAr
 
       {/* Today's Plan */}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold mb-4">Today's Plan</h2>
+        <h2 className="text-lg font-semibold mb-4">Today&apos;s Plan</h2>
         
         {/* Mobility Card */}
         <motion.div
