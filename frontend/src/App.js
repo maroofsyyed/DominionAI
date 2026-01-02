@@ -167,7 +167,7 @@ const FeaturesSection = () => (
           The <span className="gradient-text">Dominion</span> Difference
         </h2>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-          Mobility isn't an afterthought. It's the prerequisite.
+          Mobility is not an afterthought. It is the prerequisite.
         </p>
       </motion.div>
 
