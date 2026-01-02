@@ -2,9 +2,9 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Home, Dumbbell, Library, User, Play, Check, Clock, Flame,
-  ChevronRight, Send, X, Menu, Zap, Target, Shield, ArrowRight,
-  Calendar, Trophy, Star, MessageCircle, LogOut, Activity, Heart
+  Home, Dumbbell, Library, User, Play, Check,
+  ChevronRight, Send, X, Zap, Target, Shield, ArrowRight,
+  Calendar, Trophy, Star, MessageCircle, LogOut, Activity, Heart, Flame
 } from 'lucide-react';
 import axios from 'axios';
 
