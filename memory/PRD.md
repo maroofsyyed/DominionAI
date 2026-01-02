@@ -78,6 +78,7 @@ Dominion is a premium fitness and mobility web application that treats mobility 
 
 ### Auth
 - `POST /api/auth/google` - Google OAuth login
+- `POST /api/auth/guest` - Guest login (creates temporary account)
 - `GET /api/auth/me` - Get current user
 
 ### Exercises
