@@ -248,6 +248,23 @@ const GoogleLoginButton = ({ onSuccess, onError }) => {
 // Auth Modal
 const AuthModal = ({ isOpen, onClose, onSuccess }) => {
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleGuestLogin = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await api.post('/api/auth/guest');
+      localStorage.setItem('dominion_token', response.data.token);
+      localStorage.setItem('dominion_user', JSON.stringify(response.data.user));
+      onSuccess(response.data.user);
+      onClose();
+    } catch (err) {
+      setError('Failed to create guest account. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -291,11 +308,36 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
               onSuccess(data.user);
               onClose();
             }}
-            onError={(err) => setError('Failed to sign in. Please try again.')}
+            onError={(err) => setError('Google sign in failed. Try Guest Login instead.')}
           />
 
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-white/10"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-4 bg-dominion-card text-gray-500">or</span>
+            </div>
+          </div>
+
+          <button
+            onClick={handleGuestLogin}
+            disabled={loading}
+            data-testid="guest-login-btn"
+            className="w-full flex items-center justify-center gap-3 bg-dominion-cobalt text-white font-semibold py-4 px-6 rounded-xl hover:bg-dominion-cobalt-light transition-all disabled:opacity-50"
+          >
+            {loading ? (
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <>
+                <User className="w-5 h-5" />
+                Continue as Guest
+              </>
+            )}
+          </button>
+
           <p className="text-center text-gray-500 text-sm mt-6">
-            By signing in, you agree to our Terms of Service
+            Guest accounts are temporary. Sign in with Google to save your progress.
           </p>
         </motion.div>
       </motion.div>
