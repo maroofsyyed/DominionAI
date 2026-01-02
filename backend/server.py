@@ -278,7 +278,7 @@ async def get_mobility_flow_for_workout(workout_type: str):
         flow = await db.mobility_flows.find_one({"for_workout_type": "full_body"})
     if not flow:
         raise HTTPException(status_code=404, detail="No mobility flow found")
-    return {**flow, "_id": str(flow["_id"])} if "_id" in flow else flow
+    return serialize_doc(flow)
 
 # ============== WORKOUTS ==============
 
@@ -286,7 +286,7 @@ async def get_mobility_flow_for_workout(workout_type: str):
 async def get_workouts():
     """Get all workouts"""
     workouts = await db.workouts.find().to_list(50)
-    return [{**w, "_id": str(w["_id"])} if "_id" in w else w for w in workouts]
+    return [serialize_doc(w) for w in workouts]
 
 @app.get("/api/workouts/{workout_id}")
 async def get_workout(workout_id: str):
@@ -294,7 +294,7 @@ async def get_workout(workout_id: str):
     workout = await db.workouts.find_one({"id": workout_id})
     if not workout:
         raise HTTPException(status_code=404, detail="Workout not found")
-    return {**workout, "_id": str(workout["_id"])} if "_id" in workout else workout
+    return serialize_doc(workout)
 
 # ============== PROGRAMS ==============
 
@@ -302,7 +302,7 @@ async def get_workout(workout_id: str):
 async def get_programs():
     """Get all programs"""
     programs = await db.programs.find().to_list(20)
-    return [{**p, "_id": str(p["_id"])} if "_id" in p else p for p in programs]
+    return [serialize_doc(p) for p in programs]
 
 @app.get("/api/programs/{program_id}")
 async def get_program(program_id: str):
