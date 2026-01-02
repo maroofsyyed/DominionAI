@@ -13,6 +13,7 @@ Dominion is a premium fitness and mobility web application that treats mobility 
 
 ### 2. User Authentication
 - Google OAuth integration for seamless sign-in
+- **Guest Login** for instant access without account creation
 - JWT token-based session management
 - User profile with mobility streak and workout stats
 
