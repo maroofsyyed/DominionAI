@@ -12,12 +12,14 @@ Dominion is a premium fitness and mobility web application that treats mobility 
 - Features section highlighting Mobility-First Engine, Archer AI, Progress Tracking
 - Glassmorphism effects and smooth animations
 
-### 2. Waitlist System (MongoDB Connected)
+### 2. Waitlist System (MongoDB + Google Form Connected)
 - **Join Waitlist** with email and optional name
+- **Dual Storage**: MongoDB for app data + Google Form for backup/notifications
 - Position tracking (shows your # on the waitlist)
 - Duplicate email detection
 - Count displayed in header and hero
 - API: `POST /api/waitlist`, `GET /api/waitlist/count`, `GET /api/waitlist/check/{email}`
+- Google Form: https://docs.google.com/forms/d/e/1FAIpQLSd_A2EldfESh478qSN8xM5SnIVarUwHoFvIPawFAt2ZMB3X1g/viewform
 
 ### 3. Mobility-First Engine
 - **Logic Gate**: Users cannot start workouts until completing the Dominion Prime mobility session
