@@ -384,7 +384,7 @@ async def complete_workout(session_id: str, user = Depends(get_current_user)):
 async def get_session_history(user = Depends(get_current_user)):
     """Get user's workout history"""
     sessions = await db.sessions.find({"user_id": user["id"]}).sort("started_at", -1).to_list(50)
-    return [{**s, "_id": str(s["_id"])} if "_id" in s else s for s in sessions]
+    return [serialize_doc(s) for s in sessions]
 
 # ============== ARCHER AI ASSISTANT ==============
 
