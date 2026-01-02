@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Home, Dumbbell, Library, User, Play, Check,
-  ChevronRight, Send, X, Zap, Target, Shield, ArrowRight,
-  Calendar, Trophy, Star, MessageCircle, LogOut, Activity, Heart, Flame
+  Home, Dumbbell, Library, User, Play, Check, ChevronRight, Send, X, 
+  Zap, Target, Shield, ArrowRight, Calendar, Trophy, Star, MessageCircle, 
+  LogOut, Activity, Heart, Flame, Menu, Download, Instagram, Apple,
+  Timer, RotateCcw, TrendingUp, Users, Award, Watch, Calculator, Sparkles
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -16,7 +17,6 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' }
 });
 
-// Add auth token to requests
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('dominion_token');
   if (token) {
@@ -25,186 +25,411 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// ============== COMPONENTS ==============
-
-// Bottom Navigation
-const BottomNav = ({ activeTab, setActiveTab }) => {
-  const navItems = [
-    { id: 'home', icon: Home, label: 'Home' },
-    { id: 'programs', icon: Dumbbell, label: 'Programs' },
-    { id: 'library', icon: Library, label: 'Library' },
-    { id: 'profile', icon: User, label: 'Profile' }
-  ];
+// ============== HEADER COMPONENT ==============
+const Header = ({ user, onLogin, onLogout, isScrolled }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 glass border-t border-white/10 z-50 pb-safe">
-      <div className="flex justify-around items-center h-16 max-w-lg mx-auto">
-        {navItems.map(({ id, icon: Icon, label }) => (
-          <button
-            key={id}
-            onClick={() => setActiveTab(id)}
-            data-testid={`nav-${id}`}
-            className={`nav-item ${activeTab === id ? 'active' : ''}`}
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      isScrolled ? 'bg-black/90 backdrop-blur-xl border-b border-white/10' : 'bg-transparent'
+    }`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16 md:h-20">
+          {/* Logo */}
+          <div className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-dominion-cobalt to-cyan-500 flex items-center justify-center">
+              <Zap className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-xl font-bold">Dominion</span>
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8">
+            <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
+            <a href="#programs" className="text-gray-400 hover:text-white transition-colors">Programs</a>
+            <a href="#library" className="text-gray-400 hover:text-white transition-colors">Library</a>
+            <a href="#archer" className="text-gray-400 hover:text-white transition-colors">Archer AI</a>
+          </nav>
+
+          {/* Auth Buttons */}
+          <div className="hidden md:flex items-center gap-4">
+            {user ? (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-500/20 text-orange-400">
+                  <Flame className="w-4 h-4" />
+                  <span className="text-sm font-medium">{user.mobility_streak || 0}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {user.picture ? (
+                    <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-dominion-cobalt flex items-center justify-center text-sm font-bold">
+                      {user.name?.charAt(0) || 'U'}
+                    </div>
+                  )}
+                  <span className="text-sm">{user.name?.split(' ')[0]}</span>
+                </div>
+                <button onClick={onLogout} className="text-gray-400 hover:text-white p-2">
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </div>
+            ) : (
+              <button 
+                onClick={onLogin}
+                className="btn-primary py-2.5 px-5 text-sm"
+              >
+                Get Started Free
+              </button>
+            )}
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button 
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 text-gray-400 hover:text-white"
           >
-            <Icon size={22} strokeWidth={activeTab === id ? 2.5 : 2} />
-            <span className="text-xs mt-1">{label}</span>
+            <Menu className="w-6 h-6" />
           </button>
-        ))}
+        </div>
       </div>
-    </nav>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden bg-black/95 backdrop-blur-xl border-b border-white/10"
+          >
+            <div className="px-4 py-4 space-y-4">
+              <a href="#features" className="block text-gray-400 hover:text-white py-2">Features</a>
+              <a href="#programs" className="block text-gray-400 hover:text-white py-2">Programs</a>
+              <a href="#library" className="block text-gray-400 hover:text-white py-2">Library</a>
+              <a href="#archer" className="block text-gray-400 hover:text-white py-2">Archer AI</a>
+              {!user && (
+                <button onClick={onLogin} className="btn-primary w-full py-3 mt-4">
+                  Get Started Free
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 };
 
-// Hero Section for Landing
+// ============== HERO SECTION ==============
 const HeroSection = ({ onGetStarted }) => (
-  <section className="min-h-screen relative overflow-hidden flex items-center">
-    {/* Background Effects */}
-    <div className="absolute inset-0 bg-gradient-to-b from-dominion-cobalt/10 via-transparent to-transparent" />
-    <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-dominion-cobalt/20 rounded-full blur-3xl" />
-    <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-dominion-success/10 rounded-full blur-3xl" />
-    
-    <div className="container mx-auto px-6 py-20 relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="max-w-4xl mx-auto text-center"
-      >
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-light mb-8"
-        >
-          <Zap className="w-4 h-4 text-dominion-cobalt" />
-          <span className="text-sm text-gray-300">Mobility-First Fitness</span>
-        </motion.div>
-
-        {/* Main Title */}
-        <h1 className="hero-title text-5xl md:text-7xl font-black mb-6 leading-tight">
-          Your{' '}
-          <span className="gradient-text">personal</span>
-          <br />
-          mobility coach.
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-          Where physical therapy meets elite strength training. Build longevity-focused fitness with mobility as your foundation.
-        </p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
-          <button
-            onClick={onGetStarted}
-            data-testid="get-started-btn"
-            className="btn-primary text-lg px-8 py-4 flex items-center justify-center gap-2 glow-cobalt"
-          >
-            Start Your Transformation
-            <ArrowRight className="w-5 h-5" />
-          </button>
-          <button className="btn-secondary text-lg px-8 py-4">
-            Explore Programs
-          </button>
-        </motion.div>
-
-        {/* Feature Pills */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="flex flex-wrap justify-center gap-4 mt-12"
-        >
-          {[
-            { icon: Target, text: 'End-Range Strength' },
-            { icon: Shield, text: 'Joint Health' },
-            { icon: Activity, text: 'AI-Powered' }
-          ].map(({ icon: Icon, text }) => (
-            <div key={text} className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
-              <Icon className="w-4 h-4 text-dominion-cobalt" />
-              <span className="text-sm text-gray-300">{text}</span>
-            </div>
-          ))}
-        </motion.div>
-      </motion.div>
+  <section className="min-h-screen relative overflow-hidden flex items-center pt-20">
+    {/* Background */}
+    <div className="absolute inset-0">
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-dominion-cobalt/20 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-purple-500/15 rounded-full blur-[100px]" />
     </div>
 
-    {/* Scroll Indicator */}
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1.2 }}
-      className="absolute bottom-24 left-1/2 -translate-x-1/2"
-    >
-      <div className="w-6 h-10 rounded-full border-2 border-white/20 flex justify-center pt-2">
+    <div className="container mx-auto px-4 sm:px-6 relative z-10">
+      <div className="grid lg:grid-cols-2 gap-12 items-center">
+        {/* Left Content */}
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
-          className="w-1.5 h-1.5 bg-dominion-cobalt rounded-full"
-        />
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="text-gray-400 text-lg mb-4"
+          >
+            Your
+          </motion.p>
+          
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">
+            <span className="gradient-text">personal</span>
+            <br />
+            mobility coach.
+          </h1>
+
+          <p className="text-lg text-gray-400 mb-8 max-w-lg">
+            Where physical therapy meets elite strength training. Build longevity-focused 
+            fitness with mobility as your foundation. No shortcuts. No compromises.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4">
+            <button
+              onClick={onGetStarted}
+              data-testid="hero-cta"
+              className="btn-primary text-lg px-8 py-4 flex items-center justify-center gap-2"
+            >
+              <Download className="w-5 h-5" />
+              Start Free Today
+            </button>
+            <p className="text-gray-500 text-sm flex items-center gap-2">
+              <Apple className="w-4 h-4" />
+              Available on Web & Mobile
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Right - Phone Mockup */}
+        <motion.div
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="relative hidden lg:block"
+        >
+          <div className="relative mx-auto w-[300px]">
+            {/* Phone Frame */}
+            <div className="bg-gradient-to-b from-gray-800 to-gray-900 rounded-[3rem] p-3 shadow-2xl">
+              <div className="bg-dominion-darker rounded-[2.5rem] overflow-hidden aspect-[9/19]">
+                <div className="p-6 h-full flex flex-col">
+                  <div className="text-center mb-6">
+                    <div className="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-dominion-cobalt to-cyan-500 flex items-center justify-center">
+                      <Activity className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="font-bold">Dominion Prime</h3>
+                    <p className="text-xs text-gray-400">Today&apos;s Mobility Flow</p>
+                  </div>
+                  <div className="space-y-3 flex-1">
+                    {['Hip CARs', 'Thoracic Rotation', 'Shoulder Flow'].map((ex, i) => (
+                      <div key={ex} className="bg-white/5 rounded-xl p-3 flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-dominion-cobalt/20 flex items-center justify-center text-xs text-dominion-cobalt">
+                          {i + 1}
+                        </div>
+                        <span className="text-sm">{ex}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <button className="w-full bg-dominion-cobalt rounded-xl py-3 text-sm font-semibold mt-4">
+                    Start Flow
+                  </button>
+                </div>
+              </div>
+            </div>
+            {/* Glow Effect */}
+            <div className="absolute inset-0 bg-dominion-cobalt/20 blur-3xl -z-10 scale-110" />
+          </div>
+        </motion.div>
       </div>
-    </motion.div>
+    </div>
   </section>
 );
 
-// Features Section
-const FeaturesSection = () => (
-  <section className="py-20 px-6">
-    <div className="max-w-6xl mx-auto">
+// ============== FEATURES SECTION ==============
+const FeaturesSection = () => {
+  const features = [
+    {
+      icon: Zap,
+      badge: 'Mobility-First Engine',
+      title: 'Your on-demand mobility coach.',
+      description: 'Get personalized mobility flows before every workout. No templates. No guesswork. Just the right preparation for peak performance.',
+      gradient: 'from-blue-500 to-cyan-500',
+      prompts: [
+        '"Start my pre-workout hip flow"',
+        '"My shoulders feel tight today"',
+        '"Give me a 5-min thoracic warmup"'
+      ]
+    },
+    {
+      icon: MessageCircle,
+      badge: 'Ask Archer',
+      title: 'It listens. It learns. You move.',
+      description: 'Your AI mobility coach who understands joint health, end-range strength, and longevity-focused training.',
+      gradient: 'from-purple-500 to-pink-500',
+      prompts: [
+        '"How do I improve my squat depth?"',
+        '"Explain hip PAILs and RAILs"',
+        '"My ankle mobility is limiting me"'
+      ]
+    },
+    {
+      icon: TrendingUp,
+      badge: 'Progress Tracking',
+      title: 'Progress smarter. Move better.',
+      description: 'Track your mobility streaks, joint health improvements, and workout consistency. Watch your movement quality transform.',
+      gradient: 'from-orange-500 to-yellow-500',
+      showProgress: true
+    }
+  ];
+
+  return (
+    <section id="features" className="py-24 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        {features.map((feature, idx) => (
+          <motion.div
+            key={feature.title}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: idx * 0.1 }}
+            className={`grid lg:grid-cols-2 gap-12 items-center mb-32 ${
+              idx % 2 === 1 ? 'lg:flex-row-reverse' : ''
+            }`}
+          >
+            {/* Content */}
+            <div className={idx % 2 === 1 ? 'lg:order-2' : ''}>
+              <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r ${feature.gradient} bg-opacity-20 mb-6`}>
+                <feature.icon className="w-4 h-4" />
+                <span className="text-sm font-medium">{feature.badge}</span>
+              </div>
+              
+              <h2 className="text-4xl sm:text-5xl font-bold mb-6">{feature.title}</h2>
+              <p className="text-lg text-gray-400 mb-8">{feature.description}</p>
+              
+              {feature.prompts && (
+                <div className="space-y-3">
+                  {feature.prompts.map(prompt => (
+                    <div key={prompt} className="flex items-center gap-3 text-gray-300">
+                      <div className="w-2 h-2 rounded-full bg-dominion-cobalt" />
+                      <span className="text-sm italic">{prompt}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Visual */}
+            <div className={`relative ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
+              <div className="bg-dominion-card rounded-3xl p-8 border border-white/10">
+                {feature.showProgress ? (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-400">Mobility Streak</span>
+                      <span className="text-3xl font-bold text-orange-400">14 days</span>
+                    </div>
+                    <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-full w-2/3 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-7 gap-2">
+                      {[1,1,1,1,1,0,0].map((done, i) => (
+                        <div key={i} className={`aspect-square rounded-lg ${done ? 'bg-dominion-cobalt' : 'bg-white/10'}`} />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-6`}>
+                      <feature.icon className="w-8 h-8 text-white" />
+                    </div>
+                    {feature.prompts?.slice(0, 2).map((prompt, i) => (
+                      <div key={i} className="bg-white/5 rounded-xl p-4">
+                        <p className="text-sm text-gray-300">{prompt}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className={`absolute inset-0 bg-gradient-to-r ${feature.gradient} opacity-20 blur-3xl -z-10`} />
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+// ============== MORE FEATURES GRID ==============
+const MoreFeaturesSection = () => {
+  const features = [
+    { icon: Trophy, title: 'Mobility Streaks', desc: 'Build the habit. Track consistency.' },
+    { icon: RotateCcw, title: 'Joint CARs Library', desc: 'Full range rotations for every joint.' },
+    { icon: Timer, title: 'Timed Flows', desc: 'Guided mobility with built-in timers.' },
+    { icon: Target, title: 'End-Range Training', desc: 'Build strength where it matters.' },
+    { icon: Watch, title: 'Quick Sessions', desc: '5-minute flows for busy days.' },
+    { icon: Calculator, title: 'Recovery Tracker', desc: 'Know when to push, when to rest.' },
+  ];
+
+  return (
+    <section className="py-24 bg-dominion-card/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-4xl font-bold mb-4">More to love</h2>
+          <p className="text-gray-400">Everything you need for longevity-focused training</p>
+        </motion.div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {features.map((feature, i) => (
+            <motion.div
+              key={feature.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className="card p-6 group cursor-pointer"
+            >
+              <feature.icon className="w-8 h-8 text-dominion-cobalt mb-4 group-hover:scale-110 transition-transform" />
+              <h3 className="font-bold text-lg mb-2">{feature.title}</h3>
+              <p className="text-gray-400 text-sm">{feature.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ============== PROGRAMS SECTION ==============
+const ProgramsSection = ({ programs }) => (
+  <section id="programs" className="py-24">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         className="text-center mb-16"
       >
-        <h2 className="text-4xl md:text-5xl font-bold mb-4">
-          The <span className="gradient-text">Dominion</span> Difference
-        </h2>
-        <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-          Mobility is not an afterthought. It is the prerequisite.
+        <h2 className="text-4xl font-bold mb-4">Training Programs</h2>
+        <p className="text-gray-400 max-w-2xl mx-auto">
+          Structured programs that prioritize mobility as the foundation of strength
         </p>
       </motion.div>
 
-      <div className="grid md:grid-cols-3 gap-6">
-        {[
-          {
-            icon: Zap,
-            title: 'Mobility-First Engine',
-            desc: 'Every workout begins with a tailored Dominion Prime mobility flow. No shortcuts.',
-            color: 'from-blue-500 to-cyan-500'
-          },
-          {
-            icon: MessageCircle,
-            title: 'Meet Archer',
-            desc: 'Your AI coach who knows mobility. Ask anything about form, recovery, or programming.',
-            color: 'from-purple-500 to-pink-500'
-          },
-          {
-            icon: Trophy,
-            title: 'Mobility Streaks',
-            desc: 'Build the habit. Track your consistency. Watch your body transform.',
-            color: 'from-orange-500 to-yellow-500'
-          }
-        ].map((feature, i) => (
+      <div className="grid md:grid-cols-2 gap-8">
+        {programs.map((program, i) => (
           <motion.div
-            key={feature.title}
+            key={program.id}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
             className="card p-8 group cursor-pointer"
           >
-            <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-              <feature.icon className="w-7 h-7 text-white" />
+            <div className="flex items-start justify-between mb-6">
+              <div>
+                <span className={`text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full ${
+                  program.focus === 'mobility' 
+                    ? 'bg-emerald-500/20 text-emerald-400' 
+                    : 'bg-dominion-cobalt/20 text-dominion-cobalt'
+                }`}>
+                  {program.focus} Focus
+                </span>
+                <h3 className="text-2xl font-bold mt-4">{program.name}</h3>
+              </div>
+              <ChevronRight className="w-6 h-6 text-gray-600 group-hover:text-dominion-cobalt group-hover:translate-x-1 transition-all" />
             </div>
-            <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-            <p className="text-gray-400 leading-relaxed">{feature.desc}</p>
+            
+            <p className="text-gray-400 mb-6">{program.description}</p>
+            
+            <div className="flex items-center gap-6 text-sm text-gray-500">
+              <span className="flex items-center gap-2">
+                <Calendar className="w-4 h-4" />
+                {program.duration_weeks} weeks
+              </span>
+              <span className="flex items-center gap-2">
+                <Dumbbell className="w-4 h-4" />
+                {program.workouts_per_week}x/week
+              </span>
+              <span className="px-3 py-1 rounded-full bg-white/5 capitalize">
+                {program.difficulty}
+              </span>
+            </div>
           </motion.div>
         ))}
       </div>
@@ -212,43 +437,295 @@ const FeaturesSection = () => (
   </section>
 );
 
-// Google Login Button
-const GoogleLoginButton = ({ onSuccess, onError }) => {
-  const login = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const response = await api.post('/api/auth/google', {
-          access_token: tokenResponse.access_token
-        });
-        onSuccess(response.data);
-      } catch (error) {
-        onError(error);
-      }
-    },
-    onError: (error) => onError(error)
-  });
+// ============== EXERCISE LIBRARY SECTION ==============
+const LibrarySection = ({ exercises }) => {
+  const [filter, setFilter] = useState('all');
+  const categories = ['all', 'mobility', 'warmup', 'strength', 'cooldown'];
+  
+  const filteredExercises = exercises.filter(ex => 
+    filter === 'all' || ex.category === filter
+  ).slice(0, 8);
 
   return (
-    <button
-      onClick={() => login()}
-      data-testid="google-login-btn"
-      className="w-full flex items-center justify-center gap-3 bg-white text-gray-900 font-semibold py-4 px-6 rounded-xl hover:bg-gray-100 transition-all"
-    >
-      <svg className="w-5 h-5" viewBox="0 0 24 24">
-        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-      </svg>
-      Continue with Google
-    </button>
+    <section id="library" className="py-24 bg-dominion-card/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-4xl font-bold mb-4">Exercise Library</h2>
+          <p className="text-gray-400">Mobility drills and exercises for every joint</p>
+        </motion.div>
+
+        {/* Filter Tabs */}
+        <div className="flex justify-center gap-2 mb-12 flex-wrap">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setFilter(cat)}
+              className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all ${
+                filter === cat
+                  ? 'bg-dominion-cobalt text-white'
+                  : 'bg-white/5 text-gray-400 hover:bg-white/10'
+              }`}
+            >
+              {cat.charAt(0).toUpperCase() + cat.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        {/* Exercise Grid */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredExercises.map((exercise, i) => (
+            <motion.div
+              key={exercise.id}
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className="card overflow-hidden group cursor-pointer"
+            >
+              <div className="aspect-video bg-white/5 relative overflow-hidden">
+                {exercise.thumbnail_url ? (
+                  <img 
+                    src={exercise.thumbnail_url} 
+                    alt={exercise.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Dumbbell className="w-8 h-8 text-gray-600" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-3 left-3 right-3">
+                  <span className={`text-xs px-2 py-1 rounded-full ${
+                    exercise.category === 'mobility' ? 'bg-emerald-500/80' :
+                    exercise.category === 'strength' ? 'bg-purple-500/80' :
+                    exercise.category === 'warmup' ? 'bg-orange-500/80' :
+                    'bg-blue-500/80'
+                  }`}>
+                    {exercise.category}
+                  </span>
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-semibold mb-1">{exercise.name}</h3>
+                <p className="text-gray-400 text-sm line-clamp-2">{exercise.description}</p>
+                {exercise.target_joints?.length > 0 && (
+                  <div className="flex gap-2 mt-3">
+                    {exercise.target_joints.slice(0, 2).map(joint => (
+                      <span key={joint} className="text-xs text-gray-500 bg-white/5 px-2 py-1 rounded">
+                        {joint}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 };
 
-// Auth Modal
+// ============== ARCHER AI SECTION ==============
+const ArcherSection = ({ onOpenChat }) => (
+  <section id="archer" className="py-24">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500/20 to-teal-500/20 mb-6">
+            <Sparkles className="w-4 h-4 text-emerald-400" />
+            <span className="text-sm font-medium text-emerald-400">AI-Powered</span>
+          </div>
+          
+          <h2 className="text-4xl sm:text-5xl font-bold mb-6">
+            Meet Archer.
+            <br />
+            <span className="text-gray-400">Your mobility expert.</span>
+          </h2>
+          
+          <p className="text-lg text-gray-400 mb-8">
+            Ask anything about joint health, mobility drills, or recovery protocols. 
+            Archer understands functional movement and helps you move better, longer.
+          </p>
+
+          <button
+            onClick={onOpenChat}
+            data-testid="open-archer-btn"
+            className="btn-primary flex items-center gap-2"
+          >
+            <MessageCircle className="w-5 h-5" />
+            Chat with Archer
+          </button>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          className="relative"
+        >
+          <div className="bg-dominion-card rounded-3xl p-6 border border-white/10">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
+                <MessageCircle className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h4 className="font-bold">Archer</h4>
+                <p className="text-xs text-gray-400">Mobility Coach</p>
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="bg-white/5 rounded-2xl rounded-bl-sm p-4 max-w-[80%]">
+                <p className="text-sm">How can I improve my hip mobility for deeper squats?</p>
+              </div>
+              <div className="bg-dominion-cobalt/20 rounded-2xl rounded-br-sm p-4 max-w-[85%] ml-auto">
+                <p className="text-sm">Great question! For deeper squats, focus on three key areas: hip flexor length, ankle dorsiflexion, and hip external rotation. Start with 90/90 switches and deep squat holds...</p>
+              </div>
+            </div>
+          </div>
+          <div className="absolute inset-0 bg-emerald-500/20 blur-3xl -z-10" />
+        </motion.div>
+      </div>
+    </div>
+  </section>
+);
+
+// ============== TESTIMONIALS ==============
+const TestimonialsSection = () => {
+  const testimonials = [
+    {
+      name: 'Sarah K.',
+      role: 'Physical Therapist',
+      content: 'Finally an app that understands mobility is the foundation. My patients love the guided flows.',
+      avatar: 'S'
+    },
+    {
+      name: 'Marcus J.',
+      role: 'Strength Coach',
+      content: 'The mobility-first approach has transformed how I program for my athletes. Less injuries, better performance.',
+      avatar: 'M'
+    },
+    {
+      name: 'Elena R.',
+      role: 'Yoga Instructor',
+      content: 'Archer AI gives advice that rivals my years of training. The joint CARs library is comprehensive.',
+      avatar: 'E'
+    }
+  ];
+
+  return (
+    <section className="py-24 bg-dominion-card/50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-4"
+        >
+          <div className="flex justify-center gap-1 mb-4">
+            {[1,2,3,4,5].map(i => (
+              <Star key={i} className="w-6 h-6 fill-yellow-500 text-yellow-500" />
+            ))}
+          </div>
+          <h2 className="text-4xl font-bold mb-4">Trusted by movement professionals</h2>
+        </motion.div>
+
+        <div className="grid md:grid-cols-3 gap-6 mt-12">
+          {testimonials.map((t, i) => (
+            <motion.div
+              key={t.name}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+              className="card p-6"
+            >
+              <p className="text-gray-300 mb-6">&quot;{t.content}&quot;</p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-dominion-cobalt to-purple-500 flex items-center justify-center font-bold">
+                  {t.avatar}
+                </div>
+                <div>
+                  <p className="font-semibold">{t.name}</p>
+                  <p className="text-sm text-gray-400">{t.role}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ============== CTA SECTION ==============
+const CTASection = ({ onGetStarted }) => (
+  <section className="py-24">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+      >
+        <h2 className="text-4xl sm:text-5xl font-bold mb-6">
+          Ready to move better?
+        </h2>
+        <p className="text-lg text-gray-400 mb-8 max-w-2xl mx-auto">
+          Join thousands who have made mobility their foundation. 
+          Start your transformation today - it is free.
+        </p>
+        <button
+          onClick={onGetStarted}
+          className="btn-primary text-lg px-10 py-4 glow-cobalt"
+        >
+          Start Free Today
+        </button>
+      </motion.div>
+    </div>
+  </section>
+);
+
+// ============== FOOTER ==============
+const Footer = () => (
+  <footer className="py-12 border-t border-white/10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-dominion-cobalt to-cyan-500 flex items-center justify-center">
+            <Zap className="w-5 h-5 text-white" />
+          </div>
+          <span className="font-bold">Dominion</span>
+        </div>
+        
+        <p className="text-gray-500 text-sm">
+          © 2025 Dominion. Mobility-first fitness.
+        </p>
+        
+        <div className="flex items-center gap-4">
+          <a href="#" className="text-gray-400 hover:text-white transition-colors">
+            <Instagram className="w-5 h-5" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+// ============== AUTH MODAL ==============
 const AuthModal = ({ isOpen, onClose, onSuccess }) => {
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleGuestLogin = async () => {
     setLoading(true);
@@ -260,11 +737,29 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
       onSuccess(response.data.user);
       onClose();
     } catch (err) {
-      setError('Failed to create guest account. Please try again.');
+      console.error('Guest login error:', err);
+      setError('Connection error. Please try again.');
     } finally {
       setLoading(false);
     }
   };
+
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        const response = await api.post('/api/auth/google', {
+          access_token: tokenResponse.access_token
+        });
+        localStorage.setItem('dominion_token', response.data.token);
+        localStorage.setItem('dominion_user', JSON.stringify(response.data.user));
+        onSuccess(response.data.user);
+        onClose();
+      } catch (err) {
+        setError('Google login failed. Try guest login.');
+      }
+    },
+    onError: () => setError('Google login failed. Try guest login.')
+  });
 
   if (!isOpen) return null;
 
@@ -274,7 +769,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6"
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
         onClick={onClose}
       >
         <motion.div
@@ -285,59 +780,64 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
           className="card p-8 max-w-md w-full"
         >
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">Welcome to Dominion</h2>
+            <h2 className="text-2xl font-bold">Get Started</h2>
             <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg">
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <p className="text-gray-400 mb-8">
-            Sign in to track your mobility streaks and unlock personalized training.
+          <p className="text-gray-400 mb-6">
+            Start your mobility journey today. Track streaks, access all exercises, and chat with Archer.
           </p>
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-6">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg mb-6 text-sm">
               {error}
             </div>
           )}
 
-          <GoogleLoginButton
-            onSuccess={(data) => {
-              localStorage.setItem('dominion_token', data.token);
-              localStorage.setItem('dominion_user', JSON.stringify(data.user));
-              onSuccess(data.user);
-              onClose();
-            }}
-            onError={(err) => setError('Google sign in failed. Try Guest Login instead.')}
-          />
-
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10"></div>
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-dominion-card text-gray-500">or</span>
-            </div>
-          </div>
-
+          {/* Guest Login - Primary */}
           <button
             onClick={handleGuestLogin}
             disabled={loading}
             data-testid="guest-login-btn"
-            className="w-full flex items-center justify-center gap-3 bg-dominion-cobalt text-white font-semibold py-4 px-6 rounded-xl hover:bg-dominion-cobalt-light transition-all disabled:opacity-50"
+            className="w-full btn-primary py-4 mb-4 flex items-center justify-center gap-3"
           >
             {loading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <User className="w-5 h-5" />
-                Continue as Guest
+                <Zap className="w-5 h-5" />
+                Start Instantly
               </>
             )}
           </button>
 
-          <p className="text-center text-gray-500 text-sm mt-6">
-            Guest accounts are temporary. Sign in with Google to save your progress.
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-white/10"></div>
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="px-4 bg-dominion-card text-gray-500">or continue with</span>
+            </div>
+          </div>
+
+          {/* Google Login */}
+          <button
+            onClick={() => googleLogin()}
+            className="w-full flex items-center justify-center gap-3 bg-white text-gray-900 font-semibold py-3.5 px-6 rounded-xl hover:bg-gray-100 transition-all"
+          >
+            <svg className="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            Google
+          </button>
+
+          <p className="text-center text-gray-500 text-xs mt-6">
+            No credit card required. Free forever.
           </p>
         </motion.div>
       </motion.div>
@@ -345,336 +845,12 @@ const AuthModal = ({ isOpen, onClose, onSuccess }) => {
   );
 };
 
-// Dashboard Home
-const DashboardHome = ({ user, workouts, mobilityFlows, onStartWorkout, onOpenArcher }) => {
-  const todayWorkout = workouts[0];
-  const todayMobility = mobilityFlows.find(f => f.id === todayWorkout?.mobility_flow_id) || mobilityFlows[0];
-
-  return (
-    <div className="pb-24 px-4 pt-6 max-w-lg mx-auto">
-      {/* Header */}
-      <div className="flex justify-between items-start mb-8">
-        <div>
-          <p className="text-gray-400 text-sm">Good morning</p>
-          <h1 className="text-2xl font-bold">{user?.name?.split(' ')[0] || 'Athlete'}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="streak-badge">
-            <Flame className="w-4 h-4" />
-            {user?.mobility_streak || 0} day streak
-          </div>
-        </div>
-      </div>
-
-      {/* Today's Plan */}
-      <div className="mb-8">
-        <h2 className="text-lg font-semibold mb-4">Today&apos;s Plan</h2>
-        
-        {/* Mobility Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="card p-5 mb-4"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-dominion-cobalt to-cyan-500 flex items-center justify-center">
-              <Activity className="w-7 h-7 text-white" />
-            </div>
-            <div className="flex-1">
-              <p className="text-xs text-dominion-cobalt font-semibold uppercase tracking-wider">Step 1 • Required</p>
-              <h3 className="font-bold text-lg">{todayMobility?.name || 'Dominion Prime'}</h3>
-              <p className="text-gray-400 text-sm">{todayMobility?.duration_minutes || 8} min mobility flow</p>
-            </div>
-            <button
-              onClick={() => onStartWorkout(todayWorkout, todayMobility, 'mobility')}
-              data-testid="start-mobility-btn"
-              className="w-12 h-12 rounded-full bg-dominion-cobalt flex items-center justify-center hover:bg-dominion-cobalt-light transition-colors"
-            >
-              <Play className="w-5 h-5 text-white ml-0.5" />
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Workout Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="card p-5 workout-card"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <Dumbbell className="w-7 h-7 text-white" />
-            </div>
-            <div className="flex-1">
-              <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider">Step 2 • After Mobility</p>
-              <h3 className="font-bold text-lg">{todayWorkout?.name || 'Total Dominion'}</h3>
-              <p className="text-gray-400 text-sm">{todayWorkout?.duration_minutes || 45} min • {todayWorkout?.exercises?.length || 4} exercises</p>
-            </div>
-            <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
-              <div className="text-gray-500 text-xs text-center">After<br/>Prime</div>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Archer AI Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        onClick={onOpenArcher}
-        className="card p-5 cursor-pointer group"
-      >
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <MessageCircle className="w-7 h-7 text-white" />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-bold text-lg">Ask Archer</h3>
-            <p className="text-gray-400 text-sm">Your AI mobility coach is ready</p>
-          </div>
-          <ChevronRight className="w-5 h-5 text-gray-500 group-hover:text-white transition-colors" />
-        </div>
-      </motion.div>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-3 gap-4 mt-8">
-        {[
-          { label: 'Workouts', value: user?.total_workouts || 0, icon: Dumbbell },
-          { label: 'Streak', value: user?.mobility_streak || 0, icon: Flame },
-          { label: 'This Week', value: '3/5', icon: Calendar }
-        ].map(({ label, value, icon: Icon }) => (
-          <div key={label} className="card p-4 text-center">
-            <Icon className="w-5 h-5 mx-auto mb-2 text-gray-400" />
-            <p className="text-2xl font-bold">{value}</p>
-            <p className="text-xs text-gray-500">{label}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Programs Tab
-const ProgramsTab = ({ programs, onSelectProgram }) => (
-  <div className="pb-24 px-4 pt-6 max-w-lg mx-auto">
-    <h1 className="text-2xl font-bold mb-6">Programs</h1>
-
-    <div className="space-y-4">
-      {programs.map((program, i) => (
-        <motion.div
-          key={program.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.1 }}
-          onClick={() => onSelectProgram(program)}
-          className="card p-5 cursor-pointer group"
-        >
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <span className={`text-xs font-semibold uppercase tracking-wider ${
-                program.focus === 'mobility' ? 'text-emerald-400' : 'text-dominion-cobalt'
-              }`}>
-                {program.focus} Focus
-              </span>
-              <h3 className="font-bold text-lg mt-1">{program.name}</h3>
-            </div>
-            <ChevronRight className="w-5 h-5 text-gray-500 group-hover:text-white transition-colors" />
-          </div>
-          <p className="text-gray-400 text-sm mb-4">{program.description}</p>
-          <div className="flex items-center gap-4 text-sm text-gray-500">
-            <span className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
-              {program.duration_weeks} weeks
-            </span>
-            <span className="flex items-center gap-1">
-              <Dumbbell className="w-4 h-4" />
-              {program.workouts_per_week}x/week
-            </span>
-            <span className="px-2 py-0.5 rounded bg-white/5 text-xs capitalize">
-              {program.difficulty}
-            </span>
-          </div>
-        </motion.div>
-      ))}
-    </div>
-  </div>
-);
-
-// Library Tab
-const LibraryTab = ({ exercises }) => {
-  const [filter, setFilter] = useState('all');
-  const [jointFilter, setJointFilter] = useState('all');
-
-  const categories = ['all', 'warmup', 'mobility', 'strength', 'cooldown'];
-  const joints = ['all', 'hip', 'shoulder', 'thoracic', 'ankle', 'spine'];
-
-  const filteredExercises = exercises.filter(ex => {
-    const categoryMatch = filter === 'all' || ex.category === filter;
-    const jointMatch = jointFilter === 'all' || ex.target_joints?.includes(jointFilter);
-    return categoryMatch && jointMatch;
-  });
-
-  return (
-    <div className="pb-24 px-4 pt-6 max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Exercise Library</h1>
-
-      {/* Category Filter */}
-      <div className="flex gap-2 mb-4 overflow-x-auto pb-2 -mx-4 px-4">
-        {categories.map(cat => (
-          <button
-            key={cat}
-            onClick={() => setFilter(cat)}
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-              filter === cat
-                ? 'bg-dominion-cobalt text-white'
-                : 'bg-white/5 text-gray-400 hover:bg-white/10'
-            }`}
-          >
-            {cat.charAt(0).toUpperCase() + cat.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      {/* Joint Filter */}
-      <div className="flex gap-2 mb-6 overflow-x-auto pb-2 -mx-4 px-4">
-        {joints.map(joint => (
-          <button
-            key={joint}
-            onClick={() => setJointFilter(joint)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-              jointFilter === joint
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : 'bg-white/5 text-gray-500 border border-transparent hover:border-white/10'
-            }`}
-          >
-            {joint.charAt(0).toUpperCase() + joint.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      {/* Exercise List */}
-      <div className="space-y-3">
-        {filteredExercises.map((exercise, i) => (
-          <motion.div
-            key={exercise.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-            className="card p-4 flex items-center gap-4"
-          >
-            <div className="w-16 h-16 rounded-xl bg-white/5 overflow-hidden flex-shrink-0">
-              {exercise.thumbnail_url ? (
-                <img
-                  src={exercise.thumbnail_url}
-                  alt={exercise.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Dumbbell className="w-6 h-6 text-gray-600" />
-                </div>
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold truncate">{exercise.name}</h3>
-              <p className="text-gray-400 text-sm truncate">{exercise.description}</p>
-              <div className="flex items-center gap-2 mt-1">
-                <span className={`text-xs px-2 py-0.5 rounded ${
-                  exercise.category === 'mobility' ? 'bg-emerald-500/20 text-emerald-400' :
-                  exercise.category === 'strength' ? 'bg-purple-500/20 text-purple-400' :
-                  exercise.category === 'warmup' ? 'bg-orange-500/20 text-orange-400' :
-                  'bg-blue-500/20 text-blue-400'
-                }`}>
-                  {exercise.category}
-                </span>
-                {exercise.target_joints?.[0] && (
-                  <span className="text-xs text-gray-500">
-                    {exercise.target_joints[0]}
-                  </span>
-                )}
-              </div>
-            </div>
-            <ChevronRight className="w-5 h-5 text-gray-500 flex-shrink-0" />
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Profile Tab
-const ProfileTab = ({ user, onLogout }) => (
-  <div className="pb-24 px-4 pt-6 max-w-lg mx-auto">
-    {/* Profile Header */}
-    <div className="card p-6 mb-6">
-      <div className="flex items-center gap-4">
-        {user?.picture ? (
-          <img src={user.picture} alt="" className="w-16 h-16 rounded-full" />
-        ) : (
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-dominion-cobalt to-purple-500 flex items-center justify-center text-2xl font-bold">
-            {user?.name?.charAt(0) || 'U'}
-          </div>
-        )}
-        <div>
-          <h1 className="text-xl font-bold">{user?.name}</h1>
-          <p className="text-gray-400 text-sm">{user?.email}</p>
-        </div>
-      </div>
-    </div>
-
-    {/* Stats */}
-    <div className="grid grid-cols-2 gap-4 mb-6">
-      <div className="card p-5 text-center">
-        <Flame className="w-8 h-8 mx-auto mb-2 text-orange-400" />
-        <p className="text-3xl font-bold">{user?.mobility_streak || 0}</p>
-        <p className="text-sm text-gray-400">Day Streak</p>
-      </div>
-      <div className="card p-5 text-center">
-        <Trophy className="w-8 h-8 mx-auto mb-2 text-yellow-400" />
-        <p className="text-3xl font-bold">{user?.total_workouts || 0}</p>
-        <p className="text-sm text-gray-400">Workouts</p>
-      </div>
-    </div>
-
-    {/* Menu Items */}
-    <div className="space-y-2">
-      {[
-        { icon: Heart, label: 'Saved Exercises' },
-        { icon: Calendar, label: 'Workout History' },
-        { icon: Star, label: 'Achievements' },
-        { icon: Activity, label: 'Progress Photos' }
-      ].map(({ icon: Icon, label }) => (
-        <button
-          key={label}
-          className="card w-full p-4 flex items-center gap-4 hover:border-dominion-cobalt/30 transition-colors"
-        >
-          <Icon className="w-5 h-5 text-gray-400" />
-          <span className="flex-1 text-left">{label}</span>
-          <ChevronRight className="w-5 h-5 text-gray-500" />
-        </button>
-      ))}
-    </div>
-
-    {/* Logout */}
-    <button
-      onClick={onLogout}
-      data-testid="logout-btn"
-      className="w-full mt-6 py-4 flex items-center justify-center gap-2 text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
-    >
-      <LogOut className="w-5 h-5" />
-      Sign Out
-    </button>
-  </div>
-);
-
-// Archer Chat Modal
-const ArcherChat = ({ isOpen, onClose }) => {
+// ============== ARCHER CHAT ==============
+const ArcherChat = ({ isOpen, onClose, user }) => {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      content: "Hey there! I'm Archer, your mobility and fitness coach. Ask me anything about joint health, mobility drills, or workout programming. What would you like to work on today?"
+      content: "Hey! I'm Archer, your mobility coach. Ask me anything about joint health, mobility drills, or movement optimization. What would you like to work on?"
     }
   ]);
   const [input, setInput] = useState('');
@@ -682,17 +858,13 @@ const ArcherChat = ({ isOpen, onClose }) => {
   const [sessionId, setSessionId] = useState(null);
   const messagesEndRef = useRef(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
-
+    
     const userMessage = input.trim();
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
@@ -703,16 +875,12 @@ const ArcherChat = ({ isOpen, onClose }) => {
         message: userMessage,
         session_id: sessionId
       });
-      
       setSessionId(response.data.session_id);
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: response.data.response
-      }]);
-    } catch (error) {
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: "I'm having trouble connecting right now. Try again in a moment. Move well, live well!"
+      setMessages(prev => [...prev, { role: 'assistant', content: response.data.response }]);
+    } catch (err) {
+      setMessages(prev => [...prev, { 
+        role: 'assistant', 
+        content: "I'm having trouble connecting. Please try again. Move well!" 
       }]);
     } finally {
       setLoading(false);
@@ -729,7 +897,7 @@ const ArcherChat = ({ isOpen, onClose }) => {
       className="fixed inset-0 bg-dominion-darker z-50 flex flex-col"
     >
       {/* Header */}
-      <div className="glass border-b border-white/10 px-4 py-4 flex items-center gap-4">
+      <div className="bg-dominion-card border-b border-white/10 px-4 py-4 flex items-center gap-4">
         <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg">
           <X className="w-5 h-5" />
         </button>
@@ -738,26 +906,31 @@ const ArcherChat = ({ isOpen, onClose }) => {
         </div>
         <div>
           <h2 className="font-bold">Archer</h2>
-          <p className="text-xs text-gray-400">Your mobility coach</p>
+          <p className="text-xs text-gray-400">Mobility Coach AI</p>
         </div>
       </div>
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((msg, i) => (
-          <div
-            key={i}
-            className={`chat-bubble ${msg.role}`}
-          >
-            {msg.content}
+          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-[85%] p-4 rounded-2xl ${
+              msg.role === 'user' 
+                ? 'bg-dominion-cobalt rounded-br-sm' 
+                : 'bg-dominion-card rounded-bl-sm'
+            }`}>
+              <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+            </div>
           </div>
         ))}
         {loading && (
-          <div className="chat-bubble assistant">
-            <div className="flex gap-1">
-              <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-              <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-              <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          <div className="flex justify-start">
+            <div className="bg-dominion-card p-4 rounded-2xl rounded-bl-sm">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
             </div>
           </div>
         )}
@@ -765,22 +938,20 @@ const ArcherChat = ({ isOpen, onClose }) => {
       </div>
 
       {/* Input */}
-      <div className="glass border-t border-white/10 p-4 pb-safe">
-        <div className="flex gap-3">
+      <div className="bg-dominion-card border-t border-white/10 p-4">
+        <div className="flex gap-3 max-w-4xl mx-auto">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-            placeholder="Ask Archer anything..."
+            placeholder="Ask about mobility, recovery, or training..."
             className="flex-1"
-            data-testid="archer-input"
           />
           <button
             onClick={sendMessage}
             disabled={loading || !input.trim()}
-            data-testid="archer-send"
-            className="w-12 h-12 rounded-xl bg-dominion-cobalt flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed hover:bg-dominion-cobalt-light transition-colors"
+            className="w-12 h-12 rounded-xl bg-dominion-cobalt flex items-center justify-center disabled:opacity-50"
           >
             <Send className="w-5 h-5" />
           </button>
@@ -790,219 +961,44 @@ const ArcherChat = ({ isOpen, onClose }) => {
   );
 };
 
-// Workout Player
-const WorkoutPlayer = ({ workout, mobilityFlow, phase, onComplete, onClose }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [timer, setTimer] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  const exercises = phase === 'mobility' ? mobilityFlow?.exercises : workout?.exercises;
-  const currentExercise = exercises?.[currentIndex];
-  const totalExercises = exercises?.length || 0;
-
-  useEffect(() => {
-    let interval;
-    if (isPlaying && currentExercise?.duration_seconds) {
-      interval = setInterval(() => {
-        setTimer(prev => {
-          if (prev >= currentExercise.duration_seconds) {
-            // Auto advance
-            if (currentIndex < totalExercises - 1) {
-              setCurrentIndex(prev => prev + 1);
-              return 0;
-            } else {
-              setIsPlaying(false);
-              return prev;
-            }
-          }
-          return prev + 1;
-        });
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [isPlaying, currentExercise, currentIndex, totalExercises]);
-
-  const handleNext = () => {
-    if (currentIndex < totalExercises - 1) {
-      setCurrentIndex(prev => prev + 1);
-      setTimer(0);
-    }
-  };
-
-  const handleComplete = () => {
-    onComplete(phase);
-  };
-
-  const progress = ((currentIndex + 1) / totalExercises) * 100;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-dominion-darker z-50 flex flex-col"
-    >
-      {/* Header */}
-      <div className="px-4 py-4 flex items-center justify-between">
-        <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg">
-          <X className="w-5 h-5" />
-        </button>
-        <div className="text-center">
-          <p className="text-xs text-dominion-cobalt font-semibold uppercase">
-            {phase === 'mobility' ? 'Dominion Prime' : 'Workout'}
-          </p>
-          <p className="text-sm text-gray-400">
-            {currentIndex + 1} of {totalExercises}
-          </p>
-        </div>
-        <div className="w-10" />
-      </div>
-
-      {/* Progress Bar */}
-      <div className="h-1 bg-white/10 mx-4 rounded-full overflow-hidden">
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: `${progress}%` }}
-          className="h-full bg-gradient-to-r from-dominion-cobalt to-emerald-500"
-        />
-      </div>
-
-      {/* Exercise Content */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6">
-        {/* Video Placeholder */}
-        <div className="w-full max-w-md aspect-[9/16] rounded-3xl bg-white/5 mb-8 overflow-hidden relative">
-          {currentExercise?.thumbnail_url ? (
-            <img
-              src={currentExercise.thumbnail_url}
-              alt={currentExercise.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Play className="w-16 h-16 text-gray-600" />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-          
-          {/* Timer Overlay */}
-          {currentExercise?.duration_seconds && (
-            <div className="absolute bottom-4 left-4 right-4">
-              <div className="flex justify-between text-sm mb-2">
-                <span>{Math.floor(timer / 60)}:{(timer % 60).toString().padStart(2, '0')}</span>
-                <span>{Math.floor(currentExercise.duration_seconds / 60)}:{(currentExercise.duration_seconds % 60).toString().padStart(2, '0')}</span>
-              </div>
-              <div className="h-1 bg-white/20 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-dominion-cobalt transition-all"
-                  style={{ width: `${(timer / currentExercise.duration_seconds) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Exercise Info */}
-        <h2 className="text-2xl font-bold text-center mb-2">{currentExercise?.name}</h2>
-        <p className="text-gray-400 text-center max-w-sm mb-4">{currentExercise?.description}</p>
-        
-        {currentExercise?.reps && (
-          <p className="text-dominion-cobalt font-semibold">
-            {currentExercise.sets} sets × {currentExercise.reps} reps
-          </p>
-        )}
-      </div>
-
-      {/* Controls */}
-      <div className="glass border-t border-white/10 p-6 pb-safe">
-        <div className="flex gap-4 max-w-md mx-auto">
-          {currentExercise?.duration_seconds && (
-            <button
-              onClick={() => setIsPlaying(!isPlaying)}
-              className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center"
-            >
-              {isPlaying ? (
-                <div className="flex gap-1">
-                  <div className="w-1.5 h-6 bg-white rounded" />
-                  <div className="w-1.5 h-6 bg-white rounded" />
-                </div>
-              ) : (
-                <Play className="w-6 h-6 ml-1" />
-              )}
-            </button>
-          )}
-          
-          {currentIndex < totalExercises - 1 ? (
-            <button
-              onClick={handleNext}
-              className="flex-1 btn-primary flex items-center justify-center gap-2"
-            >
-              Next Exercise
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          ) : (
-            <button
-              onClick={handleComplete}
-              data-testid="complete-workout-btn"
-              className="flex-1 btn-primary bg-gradient-to-r from-emerald-500 to-teal-500 flex items-center justify-center gap-2"
-            >
-              <Check className="w-5 h-5" />
-              Complete {phase === 'mobility' ? 'Mobility' : 'Workout'}
-            </button>
-          )}
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
 // ============== MAIN APP ==============
-
 function App() {
   const [user, setUser] = useState(null);
-  const [activeTab, setActiveTab] = useState('home');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showArcher, setShowArcher] = useState(false);
-  const [showWorkoutPlayer, setShowWorkoutPlayer] = useState(false);
-  const [currentWorkout, setCurrentWorkout] = useState(null);
-  const [currentMobilityFlow, setCurrentMobilityFlow] = useState(null);
-  const [workoutPhase, setWorkoutPhase] = useState('mobility');
+  const [isScrolled, setIsScrolled] = useState(false);
   
-  // Data
   const [exercises, setExercises] = useState([]);
-  const [workouts, setWorkouts] = useState([]);
-  const [mobilityFlows, setMobilityFlows] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Load user from localStorage
+  // Scroll handler
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Load user
   useEffect(() => {
     const savedUser = localStorage.getItem('dominion_user');
-    const savedToken = localStorage.getItem('dominion_token');
-    if (savedUser && savedToken) {
+    if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
   }, []);
 
-  // Seed and load data
+  // Load data
   const loadData = useCallback(async () => {
     try {
-      // Seed database first
       await api.post('/api/seed').catch(() => {});
-      
-      // Load all data
-      const [exercisesRes, workoutsRes, flowsRes, programsRes] = await Promise.all([
+      const [exercisesRes, programsRes] = await Promise.all([
         api.get('/api/exercises'),
-        api.get('/api/workouts'),
-        api.get('/api/mobility-flows'),
         api.get('/api/programs')
       ]);
-      
       setExercises(exercisesRes.data);
-      setWorkouts(workoutsRes.data);
-      setMobilityFlows(flowsRes.data);
       setPrograms(programsRes.data);
-    } catch (error) {
-      console.error('Error loading data:', error);
+    } catch (err) {
+      console.error('Error loading data:', err);
     } finally {
       setLoading(false);
     }
@@ -1012,63 +1008,20 @@ function App() {
     loadData();
   }, [loadData]);
 
-  // Refresh user data
-  const refreshUser = useCallback(async () => {
-    try {
-      const response = await api.get('/api/auth/me');
-      setUser(response.data);
-      localStorage.setItem('dominion_user', JSON.stringify(response.data));
-    } catch (error) {
-      console.error('Error refreshing user:', error);
-    }
-  }, []);
-
-  // Handle workout start
-  const handleStartWorkout = (workout, mobilityFlow, phase = 'mobility') => {
-    setCurrentWorkout(workout);
-    setCurrentMobilityFlow(mobilityFlow);
-    setWorkoutPhase(phase);
-    setShowWorkoutPlayer(true);
-  };
-
-  // Handle workout completion
-  const handleWorkoutComplete = async (phase) => {
-    if (phase === 'mobility') {
-      // Show workout phase
-      setWorkoutPhase('workout');
-      await refreshUser();
-    } else {
-      // Workout complete
-      setShowWorkoutPlayer(false);
-      await refreshUser();
-    }
-  };
-
-  // Handle logout
   const handleLogout = () => {
     localStorage.removeItem('dominion_token');
     localStorage.removeItem('dominion_user');
     setUser(null);
-    setActiveTab('home');
   };
 
-  // Landing page for non-authenticated users
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-dominion-darker">
-        <HeroSection onGetStarted={() => setShowAuthModal(true)} />
-        <FeaturesSection />
-        
-        <AuthModal
-          isOpen={showAuthModal}
-          onClose={() => setShowAuthModal(false)}
-          onSuccess={(userData) => setUser(userData)}
-        />
-      </div>
-    );
-  }
+  const handleOpenArcher = () => {
+    if (!user) {
+      setShowAuthModal(true);
+    } else {
+      setShowArcher(true);
+    }
+  };
 
-  // Loading state
   if (loading) {
     return (
       <div className="min-h-screen bg-dominion-darker flex items-center justify-center">
@@ -1082,78 +1035,38 @@ function App() {
 
   return (
     <div className="min-h-screen bg-dominion-darker">
-      {/* Main Content */}
-      <AnimatePresence mode="wait">
-        {activeTab === 'home' && (
-          <motion.div
-            key="home"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <DashboardHome
-              user={user}
-              workouts={workouts}
-              mobilityFlows={mobilityFlows}
-              onStartWorkout={handleStartWorkout}
-              onOpenArcher={() => setShowArcher(true)}
-            />
-          </motion.div>
-        )}
-        
-        {activeTab === 'programs' && (
-          <motion.div
-            key="programs"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <ProgramsTab programs={programs} onSelectProgram={() => {}} />
-          </motion.div>
-        )}
-        
-        {activeTab === 'library' && (
-          <motion.div
-            key="library"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <LibraryTab exercises={exercises} />
-          </motion.div>
-        )}
-        
-        {activeTab === 'profile' && (
-          <motion.div
-            key="profile"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <ProfileTab user={user} onLogout={handleLogout} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Header 
+        user={user} 
+        onLogin={() => setShowAuthModal(true)} 
+        onLogout={handleLogout}
+        isScrolled={isScrolled}
+      />
+      
+      <main>
+        <HeroSection onGetStarted={() => setShowAuthModal(true)} />
+        <FeaturesSection />
+        <MoreFeaturesSection />
+        <ProgramsSection programs={programs} />
+        <LibrarySection exercises={exercises} />
+        <ArcherSection onOpenChat={handleOpenArcher} />
+        <TestimonialsSection />
+        <CTASection onGetStarted={() => setShowAuthModal(true)} />
+      </main>
 
-      {/* Bottom Navigation */}
-      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Footer />
 
-      {/* Archer Chat */}
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={(userData) => setUser(userData)}
+      />
+
       <AnimatePresence>
         {showArcher && (
-          <ArcherChat isOpen={showArcher} onClose={() => setShowArcher(false)} />
-        )}
-      </AnimatePresence>
-
-      {/* Workout Player */}
-      <AnimatePresence>
-        {showWorkoutPlayer && (
-          <WorkoutPlayer
-            workout={currentWorkout}
-            mobilityFlow={currentMobilityFlow}
-            phase={workoutPhase}
-            onComplete={handleWorkoutComplete}
-            onClose={() => setShowWorkoutPlayer(false)}
+          <ArcherChat 
+            isOpen={showArcher} 
+            onClose={() => setShowArcher(false)} 
+            user={user}
           />
         )}
       </AnimatePresence>
