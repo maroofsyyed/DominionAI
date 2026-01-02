@@ -27,11 +27,6 @@ api.interceptors.request.use((config) => {
 
 // ============== COMPONENTS ==============
 
-// Skeleton Loader
-const Skeleton = ({ className }) => (
-  <div className={`skeleton ${className}`}></div>
-);
-
 // Bottom Navigation
 const BottomNav = ({ activeTab, setActiveTab }) => {
   const navItems = [
