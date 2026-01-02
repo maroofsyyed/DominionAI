@@ -530,10 +530,10 @@ Sign off important advice with empowering phrases like "Move well, live well" or
 """
 
 @app.post("/api/archer/chat")
-async def chat_with_archer(message: ChatMessage, user = Depends(get_current_user)):
-    """Chat with Archer AI assistant"""
+async def chat_with_archer(message: ChatMessage):
+    """Chat with Archer AI assistant - no auth required"""
     try:
-        session_id = message.session_id or f"{user['id']}_{datetime.utcnow().strftime('%Y%m%d')}"
+        session_id = message.session_id or f"guest_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
         
         if session_id not in chat_sessions:
             chat_sessions[session_id] = LlmChat(
