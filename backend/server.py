@@ -310,7 +310,7 @@ async def get_program(program_id: str):
     program = await db.programs.find_one({"id": program_id})
     if not program:
         raise HTTPException(status_code=404, detail="Program not found")
-    return {**program, "_id": str(program["_id"])} if "_id" in program else program
+    return serialize_doc(program)
 
 # ============== WORKOUT SESSIONS ==============
 
